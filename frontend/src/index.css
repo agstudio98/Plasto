@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sora: "Sora", sans-serif;
+  --font-raleway: "Raleway", sans-serif;
+  --font-fascinate: "Fascinate", cursive;
+  
+  --color-primary: #ff8c00; /* Orange accent */
+  --color-text-main: #1a1a1a;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-raleway);
+    @apply antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sora);
+    @apply tracking-tight;
+  }
+  
+  body {
+    @apply bg-white text-text-main transition-colors duration-300;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-white px-4 py-2 rounded-lg font-semibold hover:bg-orange-600 transition-all shadow-sm active:scale-95;
+  }
+
+  /* Refined cards */
+  .card {
+    @apply bg-white border border-gray-100 rounded-xl shadow-sm hover:shadow-md transition-all;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scaleUp {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .animate-scale-up {
+    animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
