@@ -23,7 +23,7 @@ export const Navbar: React.FC = () => {
   const getAvatarUrl = (path?: string) => {
     if (!path) return genericAvatar;
     if (path.startsWith('http')) return path;
-    return `http://localhost:3001${path}`;
+    return `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'}${path}`;
   };
 
   return (

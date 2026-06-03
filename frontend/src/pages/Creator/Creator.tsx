@@ -79,7 +79,7 @@ export const Creator: React.FC = () => {
       setModules(data.modules);
       
       if (data.coverImage) {
-         setPreviewUrl(data.coverImage.startsWith('http') ? data.coverImage : `http://localhost:3001${data.coverImage}`);
+         setPreviewUrl(data.coverImage.startsWith('http') ? data.coverImage : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'}${data.coverImage}`);
       }
     } catch (err) {
       console.error('[Creator] Error al cargar curso para editar:', err);

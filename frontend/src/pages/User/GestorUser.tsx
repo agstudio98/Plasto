@@ -396,7 +396,7 @@ export const GestorUser: React.FC = () => {
                         <img src={previewUrl} alt="Vista previa" className="w-full h-full object-cover" />
                       ) : (
                         <img 
-                          src={avatar ? (avatar.startsWith('http') ? avatar : `http://localhost:3001${avatar}`) : "https://cdn-icons-png.flaticon.com/512/149/149071.png"} 
+                          src={avatar ? (avatar.startsWith('http') ? avatar : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:3001'}${avatar}`) : "https://cdn-icons-png.flaticon.com/512/149/149071.png"} 
                           alt="Avatar" 
                           className="w-full h-full object-cover"
                           onError={(e) => { (e.target as HTMLImageElement).src = "https://cdn-icons-png.flaticon.com/512/149/149071.png"; }}
