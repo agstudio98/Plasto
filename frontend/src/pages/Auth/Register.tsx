@@ -1,7 +1,7 @@
 /**
  * @fileoverview Página de Registro de Usuarios
  * 
- * Permite a nuevos usuarios crear una cuenta mediante formulario o Google OAuth.
+ * Permite a nuevos usuarios crear una cuenta mediante formulario.
  * Aplica principios SOLID y manejo de estados complejo (validaciones visuales).
  */
 
@@ -9,7 +9,6 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { User, Mail, Lock, Loader2, Eye, EyeOff, AlertCircle, Fingerprint } from 'lucide-react';
-import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 
@@ -55,27 +54,6 @@ export const Register: React.FC = () => {
     }
   };
 
-  /**
-   * Maneja el registro rápido mediante Google OAuth.
-   */
-  const handleGoogleSuccess = async (credentialResponse: any) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      // El backend se encarga de crear el usuario si no existe o loguearlo si ya existe.
-      const data = await api.post('/users/google', { 
-        credential: credentialResponse.credential 
-      });
-      
-      login(data.token, data);
-      navigate('/catalog');
-    } catch (err) {
-      setError(t('AUTH.ERRORS.GOOGLE_REG_FAILED'));
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   // --- ESTRUCTURA DE LA VISTA ---
   return (
     <div className="flex-grow flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
@@ -90,23 +68,6 @@ export const Register: React.FC = () => {
         {/* Tarjeta Principal */}
         <div className="card p-8 shadow-xl bg-white border border-gray-100">
           
-          {/* Registro con Google */}
-          <div className="mb-8 flex justify-center">
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => setError(t('AUTH.ERRORS.GOOGLE_REG_FAILED'))}
-              theme="outline"
-              shape="pill"
-              text="signup_with"
-            />
-          </div>
-
-          {/* Separador */}
-          <div className="relative mb-8 text-center">
-            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-100"></div></div>
-            <span className="relative px-4 bg-white text-gray-400 text-[10px] font-bold uppercase tracking-widest">{t('AUTH.OR_EMAIL')}</span>
-          </div>
-
           {/* Formulario de Datos */}
           <form className="space-y-4" onSubmit={handleSubmit}>
             

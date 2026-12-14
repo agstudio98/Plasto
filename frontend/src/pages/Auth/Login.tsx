@@ -1,7 +1,7 @@
 /**
  * @fileoverview Página de Inicio de Sesión (Login)
  * 
- * Gestiona la autenticación de usuarios mediante email/password o Google OAuth.
+ * Gestiona la autenticación de usuarios mediante email/password.
  * Aplica el principio de Responsabilidad Única (SRP) y delegación al servicio API.
  */
 
@@ -9,7 +9,6 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
-import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 
@@ -48,28 +47,6 @@ export const Login: React.FC = () => {
     }
   };
 
-  /**
-   * Maneja el éxito de la autenticación con Google.
-   */
-  const handleGoogleSuccess = async (credentialResponse: any) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      // 1. Enviar credencial de Google al backend para validación y sesión
-      const data = await api.post('/users/google', { 
-        credential: credentialResponse.credential 
-      });
-      
-      // 2. Iniciar sesión localmente
-      login(data.token, data);
-      navigate('/catalog');
-    } catch (err) {
-      setError(t('AUTH.ERRORS.GOOGLE_FAILED'));
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   // --- ESTRUCTURA DE LA VISTA ---
   return (
     <div className="flex-grow flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 animate-fade-in">
@@ -84,23 +61,6 @@ export const Login: React.FC = () => {
         {/* Contenedor del Formulario */}
         <div className="card p-8 shadow-xl bg-white border border-gray-100">
           
-          {/* Botón de Google OAuth */}
-          <div className="mb-8 flex justify-center">
-            <GoogleLogin
-              onSuccess={handleGoogleSuccess}
-              onError={() => setError(t('AUTH.ERRORS.GOOGLE_FAILED'))}
-              useOneTap
-              theme="outline"
-              shape="pill"
-            />
-          </div>
-
-          {/* Separador visual */}
-          <div className="relative mb-8 text-center">
-            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-100"></div></div>
-            <span className="relative px-4 bg-white text-gray-400 text-[10px] font-bold uppercase tracking-widest">{t('AUTH.OR_EMAIL')}</span>
-          </div>
-
           {/* Formulario Tradicional */}
           <form className="space-y-6" onSubmit={handleSubmit}>
             {error && (
