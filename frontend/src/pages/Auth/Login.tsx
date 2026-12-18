@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -15,6 +15,7 @@ import { api } from '../../services/api';
 export const Login: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   // -- ESTADO LOCAL --
@@ -38,7 +39,7 @@ export const Login: React.FC = () => {
       login(data.token, data);
       
       // 3. Redirigir al catálogo
-      navigate('/catalog');
+      navigate(location.state?.from || '/catalog', { replace: true });
     } catch (err: any) {
       // 4. Gestionar errores de credenciales o red
       setError(err || t('AUTH.ERRORS.LOGIN_FAILED'));

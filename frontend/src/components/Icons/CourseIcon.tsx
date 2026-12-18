@@ -10,8 +10,7 @@ import {
   Globe, 
   Layers, 
   Server,
-  Zap,
-  BookOpen
+  Zap
 } from 'lucide-react';
 
 interface CourseIconProps {

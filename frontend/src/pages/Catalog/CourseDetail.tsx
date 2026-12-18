@@ -9,11 +9,12 @@
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, BookOpen, User as UserIcon, Calendar, CheckCircle } from 'lucide-react';
 import { api } from '../../services/api';
 import { CourseIcon } from '../../components/Icons/CourseIcon';
+import { useAuth } from '../../context/AuthContext';
 
 /**
  * Interfaz para los módulos de contenido del curso.
@@ -49,6 +50,8 @@ export const CourseDetail: React.FC = () => {
   // 1. GESTIÓN DE RUTAS Y TRADUCCIONES
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { token, loading: authLoading } = useAuth();
   const { t, i18n } = useTranslation();
 
   // 2. ESTADOS LOCALES
@@ -79,8 +82,11 @@ export const CourseDetail: React.FC = () => {
   }, [id]);
 
   useEffect(() => {
-    fetchCourse();
-  }, [fetchCourse]);
+    if (token) fetchCourse();
+  }, [fetchCourse, token]);
+
+  if (authLoading) return <div className="flex flex-1 justify-center items-center min-h-[60vh]"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" /></div>;
+  if (!token) return <section className="flex flex-1 items-center justify-center px-4 py-16"><div className="card w-full max-w-xl p-8 sm:p-12 text-center space-y-5"><BookOpen className="mx-auto text-primary" size={48}/><h1 className="text-3xl sm:text-4xl font-black">{t('NAV.CATALOG')}</h1><p className="text-gray-600">Inicia sesión para ver esta sección.</p><button className="btn-primary w-full sm:w-auto" onClick={() => navigate('/login', { state: { from: location.pathname + location.search } })}>Inicia sesión</button></div></section>;
 
   // --- RENDERIZADO CONDICIONAL: ESTADO DE CARGA ---
   if (loading) {

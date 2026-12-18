@@ -11,9 +11,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, BookOpen, Clock, User as UserIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { CourseIcon } from '../../components/Icons/CourseIcon';
+import { useAuth } from '../../context/AuthContext';
 
 /**
  * Interfaz que define la estructura de un Curso en el catálogo.
@@ -34,7 +35,10 @@ interface Course {
 }
 
 export const Catalog: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { token, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   
   // -- ESTADOS DE LA PÁGINA --
   const [courses, setCourses] = useState<Course[]>([]);
@@ -61,8 +65,8 @@ export const Catalog: React.FC = () => {
 
   // Efecto inicial para cargar los datos
   useEffect(() => {
-    fetchCourses();
-  }, [fetchCourses]);
+    if (token) fetchCourses();
+  }, [fetchCourses, token]);
 
   /**
    * Helper para obtener los datos del curso (Título/Descripción) 
@@ -105,13 +109,15 @@ export const Catalog: React.FC = () => {
   });
 
   // --- RENDERIZADO CONDICIONAL: ESTADO DE CARGA ---
-  if (loading) {
+  if (authLoading || (token && loading)) {
     return (
       <div className="flex justify-center items-center min-h-[60vh]">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
+
+  if (!token) return <section className="flex flex-1 items-center justify-center px-4 py-16"><div className="card w-full max-w-xl p-8 sm:p-12 text-center space-y-5"><BookOpen className="mx-auto text-primary" size={48}/><h1 className="text-3xl sm:text-4xl font-black">{t('NAV.CATALOG')}</h1><p className="text-gray-600">Inicia sesión para ver esta sección.</p><button className="btn-primary w-full sm:w-auto" onClick={() => navigate('/login', { state: { from: location.pathname + location.search } })}>Inicia sesión</button></div></section>;
 
   // --- VISTA PRINCIPAL ---
   return (

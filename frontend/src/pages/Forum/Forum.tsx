@@ -9,9 +9,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
-  Search, MessageSquare, Star, ChevronLeft, ChevronRight, 
-  CornerDownRight, Send, Clock, Calendar, Plus, X, 
-  RefreshCcw, User as UserIcon, Loader2, Edit, Trash2, Save 
+  Search, MessageSquare, Star, ChevronLeft,
+  CornerDownRight, Send, Calendar, Plus, X,
+  User as UserIcon, Loader2, Edit, Trash2, Save
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -25,7 +25,7 @@ interface Topic {
   content: string;
   contentEn?: string;
   category: string;
-  author: { username: string; name?: string; avatar?: string };
+  author: { _id?: string; username: string; name?: string; avatar?: string };
   createdAt: string;
   tags: string[];
   commentCount?: number;
@@ -85,7 +85,7 @@ const CommentItem: React.FC<{ comment: Comment; onReply: (id: string, name: stri
         <div className="flex justify-between items-start mb-2 md:mb-4">
           <div className="flex items-center gap-2 md:gap-3">
             <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-2xl bg-gray-900 flex items-center justify-center text-white shadow-lg overflow-hidden">
-               <UserIcon size={14} md:size={20} />
+               <UserIcon size={14} className={`h-[14px] w-[14px] md:h-[20px] md:w-[20px]`} />
             </div>
             <div>
               <p className="font-black text-[11px] md:text-sm text-gray-900">{comment.user?.name || comment.user?.username || 'Usuario'}</p>
@@ -95,7 +95,7 @@ const CommentItem: React.FC<{ comment: Comment; onReply: (id: string, name: stri
           {comment.rating && (
             <div className="flex items-center gap-1 text-yellow-600 bg-yellow-50 px-1.5 md:px-3 py-0.5 md:py-1 rounded-full border border-yellow-100">
               <span className="text-[8px] md:text-[10px] font-black italic">{comment.rating}.0</span>
-              <Star size={8} md:size={10} fill="currentColor" />
+              <Star size={8} className={`h-[8px] w-[8px] md:h-[10px] md:w-[10px]`} fill="currentColor" />
             </div>
           )}
         </div>
@@ -104,7 +104,7 @@ const CommentItem: React.FC<{ comment: Comment; onReply: (id: string, name: stri
           onClick={() => onReply(comment._id, comment.user?.username || 'Usuario')} 
           className="mt-2 md:mt-4 text-[8px] md:text-[9px] font-black text-primary uppercase tracking-widest hover:underline flex items-center gap-1 group"
         >
-          <CornerDownRight size={10} md:size={14} className="group-hover:translate-x-0.5 transition-transform" /> 
+          <CornerDownRight size={10} className="h-[10px] w-[10px] md:h-[14px] md:w-[14px] group-hover:translate-x-0.5 transition-transform" />
           {t('FORUM.REPLY')}
         </button>
       </div>
@@ -147,7 +147,7 @@ export const Forum: React.FC = () => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const editId = params.get('editTopic');
-    if (editId) {
+    if (editId && token) {
       const fetchTopicToEdit = async () => {
         try {
           const data = await api.get(`/topics/${editId}`);
@@ -165,12 +165,13 @@ export const Forum: React.FC = () => {
       };
       fetchTopicToEdit();
     }
-  }, [location.search]);
+  }, [location.search, token]);
 
   /**
    * Obtiene los temas filtrados.
    */
   const fetchTopics = useCallback(async () => {
+    if (!token) { setLoading(false); return; }
     try {
       setLoading(true);
       const response = await api.get(`/topics?category=${category}&search=${searchTerm}`);
@@ -182,11 +183,11 @@ export const Forum: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [category, searchTerm]);
+  }, [category, searchTerm, token]);
 
   useEffect(() => {
-    if (!selectedTopic) fetchTopics();
-  }, [fetchTopics, selectedTopic]);
+    if (token && !selectedTopic) fetchTopics();
+  }, [fetchTopics, selectedTopic, token]);
 
   /**
    * Obtiene comentarios de un tema.
@@ -277,7 +278,24 @@ export const Forum: React.FC = () => {
     }
   };
 
+  const canModerateTopic = Boolean(user && (user.role === 'admin' || selectedTopic?.author?._id === user._id || selectedTopic?.author?.username === user.username));
+  const handleDeleteTopic = async () => {
+    if (!selectedTopic || !token || !window.confirm('¿Eliminar este debate y sus comentarios?')) return;
+    try {
+      await api.delete(`/topics/${selectedTopic._id}`, token);
+      setSelectedTopic(null);
+      setComments([]);
+      fetchTopics();
+    } catch (error) {
+      console.error('[Forum] Delete error:', error);
+    }
+  };
+
   const categories = ['All', 'Programación', 'IA', 'Diseño', 'DevOps', 'Negocios'];
+
+  if (!token) {
+    return <section className="flex flex-1 items-center justify-center px-4 py-16"><div className="card w-full max-w-xl p-8 sm:p-12 text-center space-y-5"><MessageSquare className="mx-auto text-primary" size={48}/><h1 className="text-3xl sm:text-4xl font-black">{t('FORUM.TITLE')}</h1><p className="text-gray-600">Inicia sesión para ver esta sección.</p><button className="btn-primary w-full sm:w-auto" onClick={() => navigate('/login', { state: { from: location.pathname + location.search } })}>Inicia sesión</button></div></section>;
+  }
 
   // --- VISTA DETALLE ---
   if (selectedTopic) {
@@ -287,7 +305,7 @@ export const Forum: React.FC = () => {
           onClick={() => { setSelectedTopic(null); setReplyTo(null); }} 
           className="flex items-center gap-1.5 text-primary font-black uppercase tracking-widest text-[8px] md:text-[10px] hover:underline group px-2"
         >
-          <ChevronLeft size={16} md:size={20} className="group-hover:-translate-x-1 transition-transform" /> 
+          <ChevronLeft size={16} className="h-[16px] w-[16px] md:h-[20px] md:w-[20px] group-hover:-translate-x-1 transition-transform" />
           {t('FORUM.BACK_TO_LIST')}
         </button>
 
@@ -300,7 +318,7 @@ export const Forum: React.FC = () => {
                  {selectedTopic.category}
                </span>
                <div className="flex items-center gap-1 text-[8px] md:text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                  <Calendar size={12} md:size={14} className="text-primary" />
+                  <Calendar size={12} className="h-[12px] w-[12px] md:h-[14px] md:w-[14px] text-primary" />
                   {new Date(selectedTopic.createdAt).toLocaleDateString()}
                </div>
              </div>
@@ -310,7 +328,7 @@ export const Forum: React.FC = () => {
                    <span className="text-base md:text-2xl font-black italic leading-none">{selectedTopic.averageRating ? selectedTopic.averageRating.toFixed(1) : '0.0'}</span>
                    <span className="text-[6px] md:text-[8px] font-black text-gray-400 uppercase tracking-widest">{t('FORUM.SCORE')}</span>
                 </div>
-                <RatingDisplay rating={selectedTopic.averageRating || 0} count={selectedTopic.totalRatings || 0} size={14} md:size={22} showNumber={false} />
+                <RatingDisplay rating={selectedTopic.averageRating || 0} count={selectedTopic.totalRatings || 0} size={22} showNumber={false} />
                 </div>
                 </div>
 
@@ -320,7 +338,7 @@ export const Forum: React.FC = () => {
 
           <div className="flex items-center gap-3 md:gap-5 py-4 md:py-8 border-y border-gray-50 relative z-10">
              <div className="w-8 h-8 md:w-16 md:h-16 rounded-xl md:rounded-[24px] bg-gray-900 flex items-center justify-center text-white shadow-lg md:shadow-2xl">
-                <UserIcon size={16} md:size={32} />
+                <UserIcon size={16} className={`h-[16px] w-[16px] md:h-[32px] md:w-[32px]`} />
              </div>
              <div>
                 <p className="font-black text-sm md:text-xl text-gray-900 leading-none">
@@ -330,6 +348,11 @@ export const Forum: React.FC = () => {
              </div>
           </div>
 
+          {canModerateTopic && <div className="relative z-10 flex flex-wrap gap-2">
+            <button onClick={() => { setNewTopic({ title: selectedTopic.title, content: selectedTopic.content, category: selectedTopic.category, tags: (selectedTopic.tags || []).join(', ') }); setEditingTopicId(selectedTopic._id); setSelectedTopic(null); setShowNewTopicForm(true); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-700 hover:border-primary hover:text-primary"><Edit size={16}/>Editar debate</button>
+            <button onClick={handleDeleteTopic} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50"><Trash2 size={16}/>Eliminar debate</button>
+          </div>}
+
           <p className="text-[14px] sm:text-lg md:text-2xl text-gray-600 leading-relaxed font-medium whitespace-pre-wrap relative z-10">
             {isEn && selectedTopic.contentEn ? selectedTopic.contentEn : selectedTopic.content}
           </p>
@@ -337,7 +360,7 @@ export const Forum: React.FC = () => {
 
         <div className="space-y-4 md:space-y-10">
            <h3 className="text-lg md:text-3xl font-black italic flex items-center gap-2 md:gap-3 text-gray-900 uppercase tracking-tighter border-b-4 border-primary/10 pb-2 md:pb-4 w-fit ml-2">
-             <MessageSquare size={20} md:size={36} className="text-primary" /> {comments.length} {t('FORUM.COMMENTS')}
+             <MessageSquare size={20} className="h-[20px] w-[20px] md:h-[36px] md:w-[36px] text-primary" /> {comments.length} {t('FORUM.COMMENTS')}
            </h3>
            <div className="space-y-3 md:space-y-10 px-1">
              {comments.map(c => (
@@ -358,7 +381,7 @@ export const Forum: React.FC = () => {
                     <div className="flex gap-1.5">
                       {[1,2,3,4,5].map(s => (
                         <button key={s} onClick={() => setCommentRating(s)} className={`p-2 md:p-4 rounded-lg transition-all ${s <= commentRating ? 'bg-primary text-white scale-105' : 'bg-white text-gray-200 border border-gray-100'}`}>
-                          <Star size={16} md:size={24} fill={s <= commentRating ? "currentColor" : "none"} />
+                          <Star size={16} className={`h-[16px] w-[16px] md:h-[24px] md:w-[24px]`} fill={s <= commentRating ? "currentColor" : "none"} />
                         </button>
                       ))}
                     </div>
@@ -506,7 +529,7 @@ export const Forum: React.FC = () => {
               
               <div className="flex items-center gap-5 w-full md:w-auto">
                 <div className="bg-primary/5 p-4 md:p-8 rounded-[20px] md:rounded-[40px] text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
-                  <MessageSquare size={32} md:size={48} />
+                  <MessageSquare size={32} className={`h-[32px] w-[32px] md:h-[48px] md:w-[48px]`} />
                 </div>
                 <div className="md:hidden flex-1">
                   <div className="flex items-center gap-2 mb-1">

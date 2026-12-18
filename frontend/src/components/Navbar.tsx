@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Languages, User, LogOut, Plus, Menu, X } from 'lucide-react';
+import { Languages, LogOut, Plus, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export const Navbar: React.FC = () => {
@@ -35,8 +35,8 @@ export const Navbar: React.FC = () => {
               Plasto
             </Link>
             <div className="hidden md:flex ml-10 space-x-8">
-              <Link to="/catalog" className="text-gray-600 hover:text-primary font-medium transition-colors">{t('NAV.CATALOG')}</Link>
-              <Link to="/forum" className="text-gray-600 hover:text-primary font-medium transition-colors">{t('NAV.FORUM')}</Link>
+              <Link to={user ? '/catalog' : '/login'} state={!user ? { from: '/catalog' } : undefined} className="text-gray-600 hover:text-primary font-medium transition-colors">{t('NAV.CATALOG')}</Link>
+              <Link to={user ? '/forum' : '/login'} state={!user ? { from: '/forum' } : undefined} className="text-gray-600 hover:text-primary font-medium transition-colors">{t('NAV.FORUM')}</Link>
               <Link to="/support" className="text-gray-600 hover:text-primary font-medium transition-colors">{t('NAV.SUPPORT')}</Link>
             </div>
           </div>
@@ -85,8 +85,8 @@ export const Navbar: React.FC = () => {
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-b border-gray-200 px-4 pt-2 pb-4 space-y-2">
-          <Link to="/catalog" className="block px-3 py-2 rounded-md text-gray-600 hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>{t('NAV.CATALOG')}</Link>
-          <Link to="/forum" className="block px-3 py-2 rounded-md text-gray-600 hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>{t('NAV.FORUM')}</Link>
+          <Link to={user ? '/catalog' : '/login'} state={!user ? { from: '/catalog' } : undefined} className="block px-3 py-2 rounded-md text-gray-600 hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>{t('NAV.CATALOG')}{!user && <span className="ml-2 text-xs text-primary">Inicia sesión para ver</span>}</Link>
+          <Link to={user ? '/forum' : '/login'} state={!user ? { from: '/forum' } : undefined} className="block px-3 py-2 rounded-md text-gray-600 hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>{t('NAV.FORUM')}{!user && <span className="ml-2 text-xs text-primary">Inicia sesión para ver</span>}</Link>
           <Link to="/support" className="block px-3 py-2 rounded-md text-gray-600 hover:bg-gray-100" onClick={() => setMobileMenuOpen(false)}>{t('NAV.SUPPORT')}</Link>
           <div className="flex items-center space-x-4 px-3 py-2">
             <button onClick={toggleLanguage} className="p-2 rounded-full text-gray-600 hover:bg-gray-100"><Languages size={20} /></button>
