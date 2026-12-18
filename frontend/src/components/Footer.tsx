@@ -12,7 +12,7 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           {/* Brand and About */}
           <div className="space-y-6">
-            <Link to="/" className="text-3xl font-bold text-primary tracking-tighter font-fascinate">
+            <Link to="/" className="text-base sm:text-lg font-bold text-gray-400 tracking-tighter font-fascinate">
               Plasto
             </Link>
             <p className="text-gray-500 leading-relaxed max-w-xs">
@@ -87,9 +87,9 @@ export const Footer: React.FC = () => {
               <input 
                 type="email" 
                 placeholder={t('FOOTER.NEWSLETTER_PLACEHOLDER')}
-                className="w-full pl-4 pr-12 py-3 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-primary outline-none transition-all"
+                className="w-full min-h-14 pl-4 pr-14 py-4 rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-primary outline-none transition-all"
               />
-              <button className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-primary text-white rounded-lg hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/20">
+              <button className="absolute right-2 top-1/2 -translate-y-1/2 min-h-10 min-w-10 p-2 bg-primary text-white rounded-lg hover:bg-orange-600 transition-colors shadow-lg shadow-orange-500/20">
                 <Send size={18} />
               </button>
             </div>

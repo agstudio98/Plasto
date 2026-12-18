@@ -23,11 +23,50 @@
   body {
     @apply bg-white text-text-main transition-colors duration-300;
   }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select {
+    min-height: 3.5rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.875rem;
+    background-color: #fff;
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  textarea {
+    min-height: 10rem;
+    padding: 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    resize: vertical;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgb(255 140 0 / 12%);
+    outline: none;
+  }
 }
 
 @layer components {
   .btn-primary {
     @apply bg-primary text-white px-4 py-2 rounded-lg font-semibold hover:bg-orange-600 transition-all shadow-sm active:scale-95;
+  }
+
+  .input-field {
+    @apply w-full min-h-14 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-base font-medium text-gray-900 placeholder:text-gray-400 transition-all;
+  }
+
+  .input-field:focus {
+    @apply border-primary ring-4 ring-primary/10 outline-none;
   }
 
   /* Refined cards */
