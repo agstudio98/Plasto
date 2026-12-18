@@ -92,3 +92,113 @@
     animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
+
+@media (max-width: 380px) {
+  .forum-page {
+    padding-inline: 0.75rem !important;
+    overflow-x: clip;
+  }
+
+  .forum-page .forum-title {
+    font-size: clamp(2rem, 11vw, 2.5rem) !important;
+    line-height: 1 !important;
+    letter-spacing: -0.06em;
+  }
+
+  .forum-page .group.card {
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 0.875rem !important;
+    border-radius: 1.25rem !important;
+  }
+
+  .forum-page .group.card > div:first-child { gap: 0.75rem; }
+
+  .forum-page .group.card > div:first-child > div:first-child {
+    padding: 0.75rem !important;
+    border-radius: 1rem !important;
+    flex: 0 0 auto;
+  }
+
+  .forum-page .group.card > div:first-child > div:first-child svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .forum-page .group.card h3 {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .forum-page .group.card .w-fit {
+    gap: 0.2rem;
+    padding: 0.25rem 0.35rem;
+  }
+
+  .forum-page .group.card .w-fit svg {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .forum-topic-detail {
+    padding: 0.875rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .forum-topic-detail h1 {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .forum-topic-detail .w-fit {
+    max-width: 100%;
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .forum-topic-detail .w-fit svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .forum-comments h3 {
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    flex-wrap: wrap;
+  }
+
+  .forum-comments [class*="border-l-2"] {
+    margin-left: 0.25rem;
+    padding-left: 0.5rem;
+  }
+
+  .forum-editor-backdrop {
+    align-items: center !important;
+    padding: 0.5rem !important;
+  }
+
+  .forum-editor {
+    max-height: 96dvh !important;
+    padding: 1rem !important;
+    border-radius: 1rem !important;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  .forum-editor h2 {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .forum-editor input,
+  .forum-editor select,
+  .forum-editor textarea,
+  .forum-comments textarea {
+    min-width: 0;
+    font-size: 1rem !important;
+    padding: 0.875rem !important;
+    border-radius: 0.875rem !important;
+  }
+
+  .forum-page input[placeholder] { font-size: 1rem; }
+}

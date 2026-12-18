@@ -80,15 +80,15 @@ const RatingDisplay: React.FC<{ rating: number; count?: number; size?: number; s
 const CommentItem: React.FC<{ comment: Comment; onReply: (id: string, name: string) => void }> = ({ comment, onReply }) => {
   const { t } = useTranslation();
   return (
-    <div className="space-y-2 md:space-y-4 animate-fade-in">
-      <div className="bg-white p-3 md:p-6 rounded-[20px] md:rounded-[30px] border border-gray-100 shadow-sm hover:shadow-md transition-all">
+    <div className="space-y-2 md:space-y-4 animate-fade-in min-w-0">
+      <div className="bg-white p-3 md:p-6 rounded-[20px] md:rounded-[30px] border border-gray-100 shadow-sm hover:shadow-md transition-all min-w-0">
         <div className="flex justify-between items-start mb-2 md:mb-4">
           <div className="flex items-center gap-2 md:gap-3">
             <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-2xl bg-gray-900 flex items-center justify-center text-white shadow-lg overflow-hidden">
                <UserIcon size={14} className={`h-[14px] w-[14px] md:h-[20px] md:w-[20px]`} />
             </div>
             <div>
-              <p className="font-black text-[11px] md:text-sm text-gray-900">{comment.user?.name || comment.user?.username || 'Usuario'}</p>
+              <p className="font-black text-[11px] md:text-sm text-gray-900 break-words">{comment.user?.name || comment.user?.username || 'Usuario'}</p>
               <p className="text-[7px] md:text-[9px] text-gray-400 font-bold uppercase tracking-widest italic">{new Date(comment.createdAt).toLocaleDateString()}</p>
             </div>
           </div>
@@ -99,7 +99,7 @@ const CommentItem: React.FC<{ comment: Comment; onReply: (id: string, name: stri
             </div>
           )}
         </div>
-        <p className="text-gray-600 text-[13px] md:text-base leading-relaxed font-medium whitespace-pre-wrap">{comment.content}</p>
+        <p className="text-gray-600 text-[13px] md:text-base leading-relaxed font-medium whitespace-pre-wrap [overflow-wrap:anywhere]">{comment.content}</p>
         <button 
           onClick={() => onReply(comment._id, comment.user?.username || 'Usuario')} 
           className="mt-2 md:mt-4 text-[8px] md:text-[9px] font-black text-primary uppercase tracking-widest hover:underline flex items-center gap-1 group"
@@ -300,7 +300,7 @@ export const Forum: React.FC = () => {
   // --- VISTA DETALLE ---
   if (selectedTopic) {
     return (
-      <div className="max-w-5xl mx-auto px-1 sm:px-4 py-4 md:py-12 space-y-4 md:space-y-12 animate-fade-in">
+      <div className="forum-page max-w-5xl mx-auto w-full min-w-0 px-3 sm:px-4 py-4 md:py-12 space-y-4 md:space-y-12 animate-fade-in">
         <button 
           onClick={() => { setSelectedTopic(null); setReplyTo(null); }} 
           className="flex items-center gap-1.5 text-primary font-black uppercase tracking-widest text-[8px] md:text-[10px] hover:underline group px-2"
@@ -309,7 +309,7 @@ export const Forum: React.FC = () => {
           {t('FORUM.BACK_TO_LIST')}
         </button>
 
-        <div className="card p-4 md:p-12 bg-white shadow-xl md:shadow-2xl space-y-4 md:space-y-10 relative overflow-hidden rounded-[20px] md:rounded-[50px]">
+        <div className="forum-topic-detail card p-4 md:p-12 bg-white shadow-xl md:shadow-2xl space-y-4 md:space-y-10 relative overflow-hidden rounded-[20px] md:rounded-[50px]">
           <div className="absolute top-0 right-0 w-24 h-24 md:w-80 md:h-80 bg-primary/5 rounded-full -mr-12 -mt-12 md:-mr-40 md:-mt-40" />
           
           <div className="flex flex-col gap-3 relative z-10">
@@ -353,12 +353,12 @@ export const Forum: React.FC = () => {
             <button onClick={handleDeleteTopic} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-100 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50"><Trash2 size={16}/>Eliminar debate</button>
           </div>}
 
-          <p className="text-[14px] sm:text-lg md:text-2xl text-gray-600 leading-relaxed font-medium whitespace-pre-wrap relative z-10">
+          <p className="text-[14px] sm:text-lg md:text-2xl text-gray-600 leading-relaxed font-medium whitespace-pre-wrap relative z-10 [overflow-wrap:anywhere]">
             {isEn && selectedTopic.contentEn ? selectedTopic.contentEn : selectedTopic.content}
           </p>
         </div>
 
-        <div className="space-y-4 md:space-y-10">
+        <div className="forum-comments space-y-4 md:space-y-10 min-w-0">
            <h3 className="text-lg md:text-3xl font-black italic flex items-center gap-2 md:gap-3 text-gray-900 uppercase tracking-tighter border-b-4 border-primary/10 pb-2 md:pb-4 w-fit ml-2">
              <MessageSquare size={20} className="h-[20px] w-[20px] md:h-[36px] md:w-[36px] text-primary" /> {comments.length} {t('FORUM.COMMENTS')}
            </h3>
@@ -404,12 +404,12 @@ export const Forum: React.FC = () => {
 
   // --- VISTA LISTADO ---
   return (
-    <div className="max-w-7xl mx-auto px-1 sm:px-6 py-4 md:py-12 space-y-6 md:space-y-16 animate-fade-in">
+    <div className="forum-page max-w-7xl mx-auto w-full min-w-0 px-3 sm:px-6 py-4 md:py-12 space-y-6 md:space-y-16 animate-fade-in">
       
       {/* MODAL NUEVO TEMA - Optimized for Mobile */}
       {showNewTopicForm && (
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/70 backdrop-blur-md animate-fade-in">
-           <div className="bg-white w-full max-w-2xl rounded-t-[35px] sm:rounded-[50px] shadow-2xl p-6 md:p-12 space-y-6 md:space-y-8 animate-slide-up sm:animate-scale-up max-h-[95vh] overflow-y-auto">
+        <div className="forum-editor-backdrop fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-gray-900/70 backdrop-blur-md animate-fade-in">
+           <div className="forum-editor bg-white w-full max-w-2xl rounded-t-[35px] sm:rounded-[50px] shadow-2xl p-6 md:p-12 space-y-6 md:space-y-8 animate-slide-up sm:animate-scale-up max-h-[95vh] overflow-y-auto">
               <div className="flex justify-between items-center sticky top-0 bg-white pb-4 z-10">
                  <h2 className="text-2xl md:text-4xl font-black italic text-gray-900 tracking-tighter">
                    {editingTopicId ? t('FORUM.EDIT_TOPIC') || 'Editar Debate' : t('FORUM.NEW_TOPIC_HEADER')}
@@ -477,7 +477,7 @@ export const Forum: React.FC = () => {
       {/* HEADER: Title & New Topic Button */}
       <div className="flex flex-col gap-6 md:flex-row md:justify-between md:items-end">
         <div className="space-y-1 md:space-y-4">
-          <h1 className="text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter italic text-gray-900 leading-[0.9] break-words">
+          <h1 className="forum-title text-4xl sm:text-6xl md:text-8xl font-black tracking-tighter italic text-gray-900 leading-[0.9] break-words">
             {t('FORUM.TITLE')}
           </h1>
           <div className="flex items-center gap-3">
