@@ -13,6 +13,8 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 
+const GOOGLE_CLIENT_ID = '179075373398-m4luve9oitf58ldl8ldu1ff84mk993b2.apps.googleusercontent.com';
+
 export const Login: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -125,13 +127,11 @@ export const Login: React.FC = () => {
             </button>
           </form>
 
-          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
-            <div className="mt-6 flex justify-center">
-              <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
-                <GoogleLogin onSuccess={(response) => handleGoogleSuccess(response.credential)} onError={() => setError('No se pudo abrir Google.')} />
-              </GoogleOAuthProvider>
-            </div>
-          )}
+          <div className="mt-6 flex justify-center">
+            <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+              <GoogleLogin onSuccess={(response) => handleGoogleSuccess(response.credential)} onError={() => setError('No se pudo abrir Google.')} />
+            </GoogleOAuthProvider>
+          </div>
 
           {/* Link de Navegación Alternativa */}
           <div className="mt-8 text-center">

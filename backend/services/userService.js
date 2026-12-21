@@ -13,7 +13,8 @@ const { OAuth2Client } = require('google-auth-library');
 const { sendVerificationCode } = require('./emailService');
 const User = require('../models/User');
 
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const GOOGLE_CLIENT_ID = '179075373398-m4luve9oitf58ldl8ldu1ff84mk993b2.apps.googleusercontent.com';
+const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 /**
  * Genera un token JWT para la sesión del usuario.
@@ -30,7 +31,7 @@ const generateToken = (id) => {
 const googleAuthService = async (credential) => {
   const ticket = await client.verifyIdToken({
     idToken: credential,
-    audience: process.env.GOOGLE_CLIENT_ID,
+    audience: GOOGLE_CLIENT_ID,
   });
   
   const payload = ticket.getPayload();
