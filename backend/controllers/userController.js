@@ -28,6 +28,11 @@ const registerUser = asyncHandler(async (req, res) => {
   successResponse(res, result, 'Usuario registrado exitosamente', 201);
 });
 
+const verifyEmail = asyncHandler(async (req, res) => {
+  const result = await userService.verifyEmailService(req.body.email, req.body.code);
+  successResponse(res, result, 'Correo confirmado');
+});
+
 /**
  * Inicia sesión (Login tradicional).
  */
@@ -54,7 +59,6 @@ const updateUserProfile = asyncHandler(async (req, res) => {
   if (!user) return errorResponse(res, 'Usuario no encontrado', 404);
 
   user.name = req.body.name || user.name;
-  user.email = req.body.email || user.email;
   user.avatar = req.body.avatar || user.avatar;
   user.preferences = req.body.preferences || user.preferences;
 
@@ -82,6 +86,7 @@ const uploadAvatarController = (req, res) => {
 
 module.exports = {
   registerUser,
+  verifyEmail,
   authUser,
   authGoogle,
   getUserProfile,

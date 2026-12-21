@@ -8,20 +8,20 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { User, Mail, Lock, Loader2, Eye, EyeOff, AlertCircle, Fingerprint } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { User, Mail, Lock, Loader2, Eye, EyeOff, Fingerprint } from 'lucide-react';
 import { api } from '../../services/api';
 
 export const Register: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { login } = useAuth();
 
   // -- ESTADOS LOCALES --
   const [formData, setFormData] = useState({ name: '', username: '', email: '', password: '' });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [requiresVerification, setRequiresVerification] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
 
   /**
    * Maneja el registro mediante el formulario de la plataforma.
@@ -32,20 +32,25 @@ export const Register: React.FC = () => {
     setError(null);
 
     try {
+      if (requiresVerification) {
+        await api.post('/users/verify-email', { email: formData.email, code: verificationCode });
+        setRequiresVerification(false);
+        setError(null);
+        navigate('/login');
+        return;
+      }
       // 1. Petición de creación de usuario al backend
       // Mapeo explícito para asegurar la integridad de los datos
-      const data = await api.post('/users/register', {
+      await api.post('/users/register', {
         name: formData.name,
         username: formData.username,
         email: formData.email,
         password: formData.password
       });
       
-      // 2. Si es exitoso, iniciamos sesión automáticamente con el token recibido
-      login(data.token, data);
-      
-      // 3. Navegación al catálogo
-      navigate('/catalog');
+      setRequiresVerification(true);
+      setVerificationCode('');
+      setError('Te enviamos un código de seis dígitos. Ingrésalo para confirmar tu correo.');
     } catch (err: any) {
       // 4. Captura de errores (ej: email ya registrado)
       setError(err || t('AUTH.ERRORS.REGISTER_FAILED'));
@@ -70,14 +75,8 @@ export const Register: React.FC = () => {
           
           {/* Formulario de Datos */}
           <form className="space-y-4" onSubmit={handleSubmit}>
-            
-            {/* Mensaje de Error persistente */}
-            {error && (
-              <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold flex items-center gap-2 border border-red-100 animate-shake">
-                <AlertCircle size={18} />
-                {error}
-              </div>
-            )}
+            {error && <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold border border-red-100">{error}</div>}
+            {!requiresVerification && <>
 
             <div className="space-y-4">
               {/* Campo Nombre Completo */}
@@ -86,6 +85,7 @@ export const Register: React.FC = () => {
                 <input
                   type="text"
                   required
+                  minLength={2}
                   className="input-field pl-12"
                   placeholder={t('AUTH.NAME')}
                   value={formData.name}
@@ -99,6 +99,9 @@ export const Register: React.FC = () => {
                 <input
                   type="text"
                   required
+                  minLength={3}
+                  maxLength={30}
+                  pattern="[a-z0-9._-]+"
                   className="input-field pl-12"
                   placeholder={t('AUTH.USERNAME')}
                   value={formData.username}
@@ -125,6 +128,7 @@ export const Register: React.FC = () => {
                 <input
                   type={showPassword ? "text" : "password"}
                   required
+                  minLength={10}
                   className="input-field pl-12 pr-12"
                   placeholder={t('AUTH.PASSWORD')}
                   value={formData.password}
@@ -147,6 +151,12 @@ export const Register: React.FC = () => {
                 {t('AUTH.TERMS.AGREE')} <span className="text-primary font-bold cursor-pointer hover:underline">{t('AUTH.TERMS.SERVICE')}</span> {t('AUTH.TERMS.AND')} <span className="text-primary font-bold cursor-pointer hover:underline">{t('AUTH.TERMS.PRIVACY')}</span>.
               </p>
             </div>
+            </>}
+
+            {requiresVerification && <div className="relative group">
+              <label className="block text-sm font-medium text-gray-600 mb-2">Código de verificación</label>
+              <input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))} className="input-field text-center tracking-[.5em]" placeholder="123456" />
+            </div>}
 
             {/* Botón de envío */}
             <button
@@ -154,7 +164,7 @@ export const Register: React.FC = () => {
               disabled={isLoading}
               className="w-full btn-primary flex items-center justify-center gap-2 py-4 shadow-lg shadow-primary/20 mt-6"
             >
-              {isLoading ? <Loader2 className="animate-spin" size={20} /> : t('AUTH.REGISTER_BTN')}
+              {isLoading ? <Loader2 className="animate-spin" size={20} /> : requiresVerification ? 'Confirmar correo' : t('AUTH.REGISTER_BTN')}
             </button>
           </form>
 

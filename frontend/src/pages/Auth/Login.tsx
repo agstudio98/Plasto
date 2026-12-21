@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 
 export const Login: React.FC = () => {
   const { t } = useTranslation();
@@ -43,6 +44,21 @@ export const Login: React.FC = () => {
     } catch (err: any) {
       // 4. Gestionar errores de credenciales o red
       setError(err || t('AUTH.ERRORS.LOGIN_FAILED'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credential?: string) => {
+    if (!credential) return setError('Google no devolvió una credencial válida.');
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await api.post('/users/google', { credential });
+      login(data.token, data);
+      navigate(location.state?.from || '/catalog', { replace: true });
+    } catch (err: any) {
+      setError(err || 'No se pudo iniciar sesión con Google.');
     } finally {
       setIsLoading(false);
     }
@@ -108,6 +124,14 @@ export const Login: React.FC = () => {
               {isLoading ? <Loader2 className="animate-spin" size={20} /> : t('AUTH.LOGIN_BTN')}
             </button>
           </form>
+
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <div className="mt-6 flex justify-center">
+              <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+                <GoogleLogin onSuccess={(response) => handleGoogleSuccess(response.credential)} onError={() => setError('No se pudo abrir Google.')} />
+              </GoogleOAuthProvider>
+            </div>
+          )}
 
           {/* Link de Navegación Alternativa */}
           <div className="mt-8 text-center">
