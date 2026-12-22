@@ -127,11 +127,13 @@ export const Login: React.FC = () => {
             </button>
           </form>
 
+          {import.meta.env.VITE_APK_BUILD !== 'true' && (
           <div className="mt-6 flex justify-center">
             <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
               <GoogleLogin onSuccess={(response) => handleGoogleSuccess(response.credential)} onError={() => setError('No se pudo abrir Google.')} />
             </GoogleOAuthProvider>
           </div>
+        )}
 
           {/* Link de Navegación Alternativa */}
           <div className="mt-8 text-center">
