@@ -10,7 +10,6 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const { OAuth2Client } = require('google-auth-library');
-const { sendVerificationCode } = require('./emailService');
 const User = require('../models/User');
 
 const GOOGLE_CLIENT_ID = '179075373398-m4luve9oitf58ldl8ldu1ff84mk993b2.apps.googleusercontent.com';
@@ -86,37 +85,14 @@ const registerService = async (userData) => {
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
 
-  const code = crypto.randomInt(100000, 1000000).toString();
   const user = await User.create({
     name,
     username: finalUsername,
     email,
     password: hashedPassword,
-    emailVerified: false,
-    emailVerificationCodeHash: crypto.createHash('sha256').update(code).digest('hex'),
-    emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
-    emailVerificationAttempts: 0,
+    emailVerified: true,
   });
-  try { await sendVerificationCode(email, code); }
-  catch (error) { await User.deleteOne({ _id: user._id }); throw error; }
-  return { message: 'Código enviado. Ingrésalo para confirmar tu cuenta.', requiresEmailVerification: true };
-};
-
-const verifyEmailService = async (emailInput, code) => {
-  const email = typeof emailInput === 'string' ? emailInput.trim().toLowerCase() : '';
-  if (!/^\S+@\S+\.\S+$/.test(email) || !/^\d{6}$/.test(String(code || ''))) throw new Error('Correo o código inválido');
-  const user = await User.findOne({ email }).select('+emailVerificationCodeHash +emailVerificationExpiresAt +emailVerificationAttempts');
-  if (!user || user.emailVerified || !user.emailVerificationCodeHash || user.emailVerificationExpiresAt < new Date() || user.emailVerificationAttempts >= 5) throw new Error('El código venció o no es válido. Regístrate nuevamente para recibir otro.');
-  if (crypto.createHash('sha256').update(String(code)).digest('hex') !== user.emailVerificationCodeHash) {
-    user.emailVerificationAttempts += 1;
-    await user.save();
-    throw new Error('Código incorrecto');
-  }
-  user.emailVerified = true;
-  user.emailVerificationCodeHash = undefined;
-  user.emailVerificationExpiresAt = undefined;
-  await user.save();
-  return { message: 'Correo confirmado. Ya puedes iniciar sesión.' };
+  return { message: 'Cuenta creada. Ya puedes iniciar sesión.', requiresEmailVerification: false };
 };
 
 /**
@@ -126,7 +102,6 @@ const loginService = async (email, password) => {
   const user = await User.findOne({ email: String(email || '').trim().toLowerCase() }).select('+password');
 
   if (user && (await user.matchPassword(password))) {
-    if (!user.emailVerified) throw new Error('Confirma tu correo antes de iniciar sesión');
     const userData = user.toObject();
     delete userData.password;
     return {
@@ -141,6 +116,5 @@ const loginService = async (email, password) => {
 module.exports = {
   googleAuthService,
   registerService,
-  verifyEmailService,
   loginService,
 };

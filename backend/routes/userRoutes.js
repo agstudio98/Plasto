@@ -8,7 +8,6 @@ const express = require('express');
 const router = express.Router();
 const {
   registerUser,
-  verifyEmail,
   authUser,
   authGoogle,
   getUserProfile,
@@ -22,7 +21,6 @@ const { uploadAvatar } = require('../middleware/uploadMiddleware');
 
 // --- RUTAS PÚBLICAS ---
 router.post('/register', registerUser);
-router.post('/verify-email', verifyEmail);
 router.post('/login', authUser);
 router.post('/google', authGoogle);
 

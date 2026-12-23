@@ -20,8 +20,6 @@ export const Register: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [requiresVerification, setRequiresVerification] = useState(false);
-  const [verificationCode, setVerificationCode] = useState('');
 
   /**
    * Maneja el registro mediante el formulario de la plataforma.
@@ -32,13 +30,6 @@ export const Register: React.FC = () => {
     setError(null);
 
     try {
-      if (requiresVerification) {
-        await api.post('/users/verify-email', { email: formData.email, code: verificationCode });
-        setRequiresVerification(false);
-        setError(null);
-        navigate('/login');
-        return;
-      }
       // 1. Petición de creación de usuario al backend
       // Mapeo explícito para asegurar la integridad de los datos
       await api.post('/users/register', {
@@ -48,9 +39,7 @@ export const Register: React.FC = () => {
         password: formData.password
       });
       
-      setRequiresVerification(true);
-      setVerificationCode('');
-      setError('Te enviamos un código de seis dígitos. Ingrésalo para confirmar tu correo.');
+      navigate('/login', { state: { registrationComplete: true } });
     } catch (err: any) {
       // 4. Captura de errores (ej: email ya registrado)
       setError(err || t('AUTH.ERRORS.REGISTER_FAILED'));
@@ -76,7 +65,7 @@ export const Register: React.FC = () => {
           {/* Formulario de Datos */}
           <form className="space-y-4" onSubmit={handleSubmit}>
             {error && <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold border border-red-100">{error}</div>}
-            {!requiresVerification && <>
+            <>
 
             <div className="space-y-4">
               {/* Campo Nombre Completo */}
@@ -151,12 +140,7 @@ export const Register: React.FC = () => {
                 {t('AUTH.TERMS.AGREE')} <span className="text-primary font-bold cursor-pointer hover:underline">{t('AUTH.TERMS.SERVICE')}</span> {t('AUTH.TERMS.AND')} <span className="text-primary font-bold cursor-pointer hover:underline">{t('AUTH.TERMS.PRIVACY')}</span>.
               </p>
             </div>
-            </>}
-
-            {requiresVerification && <div className="relative group">
-              <label className="block text-sm font-medium text-gray-600 mb-2">Código de verificación</label>
-              <input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required value={verificationCode} onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))} className="input-field text-center tracking-[.5em]" placeholder="123456" />
-            </div>}
+            </>
 
             {/* Botón de envío */}
             <button
@@ -164,7 +148,7 @@ export const Register: React.FC = () => {
               disabled={isLoading}
               className="w-full btn-primary flex items-center justify-center gap-2 py-4 shadow-lg shadow-primary/20 mt-6"
             >
-              {isLoading ? <Loader2 className="animate-spin" size={20} /> : requiresVerification ? 'Confirmar correo' : t('AUTH.REGISTER_BTN')}
+              {isLoading ? <Loader2 className="animate-spin" size={20} /> : t('AUTH.REGISTER_BTN')}
             </button>
           </form>
 

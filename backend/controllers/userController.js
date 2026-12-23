@@ -28,11 +28,6 @@ const registerUser = asyncHandler(async (req, res) => {
   successResponse(res, result, 'Usuario registrado exitosamente', 201);
 });
 
-const verifyEmail = asyncHandler(async (req, res) => {
-  const result = await userService.verifyEmailService(req.body.email, req.body.code);
-  successResponse(res, result, 'Correo confirmado');
-});
-
 /**
  * Inicia sesión (Login tradicional).
  */
@@ -86,7 +81,6 @@ const uploadAvatarController = (req, res) => {
 
 module.exports = {
   registerUser,
-  verifyEmail,
   authUser,
   authGoogle,
   getUserProfile,
